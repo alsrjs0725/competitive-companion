@@ -2,11 +2,13 @@
 import Nanobar from 'nanobar';
 import type { Runtime } from 'webextension-polyfill';
 import { Message, MessageAction } from './models/messaging';
+import { Task } from './models/Task';
 import { Parser } from './parsers/Parser';
 import { parsers } from './parsers/parsers';
 import { browser } from './utils/browser';
 import { config } from './utils/config';
 import { noop } from './utils/noop';
+import { extractStatement } from './utils/statement';
 
 declare global {
   interface Window {
@@ -68,6 +70,18 @@ async function parse(parser: Parser): Promise<void> {
 
   try {
     const sendable = await parser.parse(window.location.href, document.documentElement.outerHTML);
+
+    if (sendable instanceof Task) {
+      try {
+        const statement = await extractStatement(sendable.url || window.location.href, sendable.name, document);
+        if (statement !== null) {
+          sendable.statement = statement;
+        }
+      } catch (err) {
+        console.error('Could not extract the problem statement', err);
+      }
+    }
+
     await sendable.send();
   } catch (err) {
     console.error(err);
