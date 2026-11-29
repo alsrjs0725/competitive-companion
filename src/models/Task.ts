@@ -14,6 +14,12 @@ import { Test } from './Test';
 import { TestType } from './TestType';
 
 export class Task implements Sendable {
+  /**
+   * The problem statement as a standalone HTML document, if it could be extracted.
+   * Optional, so receivers that don't know about it can ignore it.
+   */
+  public statement?: string;
+
   public static fromJSON(data: string): Task {
     const task = new TaskBuilder('');
 
